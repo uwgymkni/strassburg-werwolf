@@ -1,0 +1,603 @@
+:root {
+  --bg: #0f1c14;
+  --bg-soft: #16271c;
+  --card: #1c3325;
+  --card-border: #2c4a36;
+  --accent: #2e9e5b;
+  --accent-strong: #1f6f43;
+  --text: #f2f6f1;
+  --text-dim: #a9bdae;
+  --danger: #e0584f;
+  --dorf: #4a90d9;
+  --storch: #d94a4a;
+  --neutral: #d6a93a;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(circle at 50% 0%, #1a3322 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  overscroll-behavior: none;
+}
+
+.app {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- Schul-Logos in den oberen Ecken ---------- */
+.logos {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: calc(env(safe-area-inset-top) + 6px) 14px 0;
+  pointer-events: none;
+}
+.logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+/* Knittelfeld-Logo (schwarze Silhouette) auf dem dunklen Hintergrund weiß
+   darstellen. brightness(0) + invert(1) färbt jede deckende Form rein weiß –
+   funktioniert für ein transparentes PNG der Vogel-Silhouette. */
+.logo-left {
+  filter: brightness(0) invert(1);
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  /* oben Platz für die Logos lassen */
+  padding: calc(env(safe-area-inset-top) + 52px) 18px
+    max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+/* Konfiguration und Spielleiter-Liste dürfen scrollen. */
+.screen.setup,
+.screen.leader {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* ---------- Setup ---------- */
+.setup-header {
+  text-align: center;
+  margin-top: 8px;
+}
+.setup-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.5px;
+}
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--text-dim);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.stepper-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper-btn:disabled {
+  opacity: 0.35;
+}
+.stepper-value {
+  font-size: 3rem;
+  font-weight: 800;
+  min-width: 80px;
+  text-align: center;
+}
+.hint {
+  color: var(--text-dim);
+  text-align: center;
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.role-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.role-option.active {
+  border-color: var(--accent);
+  background: #15301f;
+}
+.role-option:active {
+  transform: scale(0.97);
+}
+.role-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.role-option-img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.role-option-name {
+  font-size: 0.8rem;
+  text-align: center;
+  line-height: 1.1;
+}
+.checkmark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.role-option.active .checkmark {
+  opacity: 1;
+}
+
+.preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--card-border);
+}
+.preview-item.team-dorf {
+  border-left-color: var(--dorf);
+}
+.preview-item.team-storch {
+  border-left-color: var(--storch);
+}
+.preview-item.team-neutral {
+  border-left-color: var(--neutral);
+}
+.preview-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.preview-name {
+  flex: 1;
+  font-weight: 600;
+}
+.preview-count {
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.warning {
+  color: var(--danger);
+  font-weight: 600;
+  margin: 14px 0 0;
+}
+
+/* ---------- Buttons ---------- */
+.primary-btn {
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.1s, opacity 0.15s;
+}
+.primary-btn:active {
+  transform: scale(0.98);
+}
+.primary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.primary-btn.big {
+  width: 100%;
+  padding: 22px;
+  font-size: 1.4rem;
+  margin-top: auto;
+}
+
+.danger-btn {
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #e0584f 0%, #b83a32 100%);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.1s, opacity 0.15s;
+}
+.danger-btn:active {
+  transform: scale(0.98);
+}
+.danger-btn.big {
+  width: 100%;
+  padding: 22px;
+  font-size: 1.4rem;
+}
+/* Wenn ein roter Button direkt vor dem grünen steht, soll der grüne nicht
+   per margin-top:auto wegspringen – beide unten zusammen halten. */
+.danger-btn.big + .primary-btn.big {
+  margin-top: 0;
+}
+
+/* ---------- Reveal ---------- */
+.reveal {
+  position: relative;
+}
+.reveal-progress {
+  text-align: center;
+  color: var(--text-dim);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.reveal-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.reveal-panel.center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.big-question {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pass-icon,
+.end-icon {
+  font-size: 4rem;
+}
+
+.role-card {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  animation: pop 0.25s ease;
+  overflow: hidden;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.role-image-wrap {
+  width: auto;
+  max-width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  min-height: 0;
+}
+.role-image {
+  display: block;
+  height: auto;
+  width: auto;
+  /* skaliert mit der Display-Höhe, damit nie gescrollt werden muss */
+  max-height: 42dvh;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.role-team-badge {
+  align-self: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--card-border);
+}
+.team-dorf .role-team-badge {
+  background: var(--dorf);
+}
+.team-storch .role-team-badge {
+  background: var(--storch);
+}
+.team-neutral .role-team-badge {
+  background: var(--neutral);
+  color: #2a2208;
+}
+.role-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+}
+.role-description {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: clamp(0.95rem, 4vw, 1.05rem);
+  line-height: 1.4;
+}
+
+/* ---------- End ---------- */
+.end-sub {
+  font-size: 1.2rem;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+/* ---------- Spielleiter ---------- */
+.leader-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.leader-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-left: 4px solid var(--card-border);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.leader-item.team-dorf {
+  border-left-color: var(--dorf);
+}
+.leader-item.team-storch {
+  border-left-color: var(--storch);
+}
+.leader-item.team-neutral {
+  border-left-color: var(--neutral);
+}
+.leader-player {
+  font-weight: 700;
+  color: var(--text-dim);
+  min-width: 86px;
+}
+.leader-role {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.leader-role small {
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ---------- Rollenlexikon (Accordion) ---------- */
+.codex-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.accordion {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-left: 4px solid var(--card-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.accordion.team-dorf {
+  border-left-color: var(--dorf);
+}
+.accordion.team-storch {
+  border-left-color: var(--storch);
+}
+.accordion.team-neutral {
+  border-left-color: var(--neutral);
+}
+.accordion-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px;
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.accordion-title {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.accordion-title small {
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.accordion-chevron {
+  font-size: 1.2rem;
+  color: var(--text-dim);
+}
+.accordion-body {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: pop 0.2s ease;
+}
+.accordion-img {
+  width: 100%;
+  max-width: 240px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.accordion-desc {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* ---------- Spielablauf ---------- */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.flow-tabs {
+  display: flex;
+  gap: 8px;
+}
+.flow-tab {
+  flex: 1;
+  padding: 14px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--card-border);
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.flow-tab.active {
+  border-color: var(--accent);
+  background: #15301f;
+  color: var(--text);
+}
+.flow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.flow-step {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.flow-step-no {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.flow-step-text {
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
