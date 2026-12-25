@@ -72,3 +72,6 @@ src/
     EndScreen.tsx     Abschluss + Neues Spiel
   styles.css          Mobile-First-Design, große Buttons
 ```
+
+
+> **Abgeschaltet seit 25.12.2026.** Die Seite zeigt nur noch einen Hinweis. Die gebaute Fassung liegt im Zweig `gh-pages` (Commit `cbd023f`), der Quelltext hier.
